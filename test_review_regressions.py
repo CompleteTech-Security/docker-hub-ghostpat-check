@@ -4,6 +4,7 @@
 import ast
 import contextlib
 import csv
+from datetime import datetime, timedelta, timezone
 import errno
 import io
 import json
@@ -125,20 +126,44 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(b"competing synthetic report", target.read_bytes())
             self.assertEqual(["report.json"], sorted(p.name for p in Path(directory).iterdir()))
 
-    def test_interrupt_before_stdout_recovers_one_valid_incomplete_report(self):
-        function = "render" if BEYOND else "write_report"
-        original = getattr(checker, function)
-        calls = []
-        def interrupted(*args, **kwargs):
-            calls.append(1)
-            if len(calls) == 1:
-                raise KeyboardInterrupt
-            return original(*args, **kwargs)
-        with patch.object(checker, function, interrupted):
-            code, output, _ = run(*BASE, "--format", "json")
-        self.assertEqual(130, code)
-        self.assertFalse(json.loads(output)["complete"])
-        self.assertEqual(1, len(json.loads(output)["results"]))
+    def test_interrupt_before_stdout_recovers_one_incomplete_report_with_run_time(self):
+        original = checker.write_report
+        started_at = datetime(2026, 10, 26, tzinfo=timezone.utc)
+        for fmt in ("json", "csv", "html"):
+            calls, now = 0, started_at
+
+            def interrupted(*args, **kwargs):
+                nonlocal calls, now
+                calls += 1
+                if calls == 1:
+                    now = started_at + timedelta(seconds=10)
+                    raise KeyboardInterrupt
+                return original(*args, **kwargs)
+
+            with (
+                self.subTest(format=fmt),
+                patch.object(checker, "datetime") as clock,
+                patch.object(checker, "write_report", interrupted),
+            ):
+                clock.now.side_effect = lambda _tz: now
+                code, output, _ = run(*BASE, "--label", "synthetic-account", "--format", fmt)
+                self.assertEqual(130, code)
+                self.assertEqual(2, calls)
+                if fmt == "json":
+                    report = json.loads(output)
+                    self.assertFalse(report["complete"])
+                    self.assertEqual(started_at.isoformat(), report["generated_at"])
+                    self.assertEqual(["synthetic-account"], [row["label"] for row in report["results"]])
+                elif fmt == "csv":
+                    row, = csv.DictReader(io.StringIO(output, newline=""))
+                    self.assertEqual(("result", "false"), (row["record_type"], row["complete"]))
+                    self.assertEqual(started_at.isoformat(), row["generated_at"])
+                    self.assertEqual("synthetic-account", row["label"])
+                else:
+                    self.assertEqual(1, output.count("<!doctype html>"))
+                    self.assertIn("Interrupted run", output)
+                    self.assertIn(started_at.isoformat(), output)
+                    self.assertIn("<td>synthetic-account</td>", output)
 
 
     def test_metadata_errors_after_success_preserve_report_with_unknown_outcome(self):
