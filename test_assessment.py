@@ -11,6 +11,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 import docker_hub_pat_check as tool
 from docker_hub_pat_check import assess_pat_evidence, main, render_html
@@ -184,7 +185,8 @@ class InputTests(unittest.TestCase):
             "schema2": json.dumps({"schema_version": 2}), "schema_bool": '{"schema_version": true}',
             "unknown_field": json.dumps({**good, "username": "x"}),
             "wrong_type": json.dumps({**good, "notification": 5}),
-            "dup_key": '{"schema_version": 1, "schema_version": 1}',
+            "dup_schema": '{"schema_version": 1, "schema_version": 1}',
+            "dup_label": '{"schema_version": 1, "label": "a", "label": "b"}',
             "nan": '{"schema_version": NaN}',
             "long": json.dumps({**good, "label": "a" * 513}),
             "control": json.dumps({**good, "label": "a\u0007b"}),
@@ -196,6 +198,8 @@ class InputTests(unittest.TestCase):
             with self.subTest(name=name):
                 code, out, err = self.run_main("--inventory", self.write(name + ".json", text))
                 self.assertEqual(2, code)
+                if name.startswith("dup_"):
+                    self.assertIn("duplicate", err)
                 self.assertNotIn("dckr_pat_xxx", err)
 
     def test_untrusted_text_is_never_echoed_or_rendered(self):
@@ -243,6 +247,7 @@ class InputTests(unittest.TestCase):
         code, out, _ = self.run_main("--notification", "received")
         self.assertEqual(0, code)
         row = next(csv.DictReader(io.StringIO(out)))
+        self.assertEqual("true", row["complete"])
         self.assertEqual("1", row["schema_version"])
         self.assertEqual(tool.RULES_DATE, row["docker_hub_pat_rules_as_of"])
         self.assertIn(tool.SOURCE, row["docker_hub_pat_sources"])
@@ -261,22 +266,26 @@ class InputTests(unittest.TestCase):
         self.assertEqual(2, code)
         self.assertEqual([], calls)
 
-    def test_interruption_writes_completed_results_as_incomplete(self):
-        good = self.write("g.json", '{"schema_version": 1, "notification": "received"}')
-        original = tool.load_csv
-
-        def interrupt(*args, **kwargs):
-            raise KeyboardInterrupt
-
-        tool.load_csv = interrupt
-        try:
-            code, out, _ = self.run_main("--inventory", good, "--evidence-csv", self.write("c.csv", "label\r\na\r\n"), "--format", "json")
-        finally:
-            tool.load_csv = original
-        self.assertEqual(130, code)
-        data = json.loads(out)
-        self.assertFalse(data["complete"])
-        self.assertEqual(1, len(data["results"]))
+    def test_interrupted_input_preserves_completed_results(self):
+        inventory = self.write("good.json", json.dumps(
+            {"schema_version": 1, "notification": "received", "label": "synthetic-inventory"}))
+        later_csv = self.write("later.csv", "label\r\nsynthetic-later\r\n")
+        cases = (
+            ("json", ("--inventory", inventory, "--format", "json"), "synthetic-inventory"),
+            ("csv", ("--notification", "received", "--label", "synthetic-cli"), "synthetic-cli"),
+        )
+        for fmt, args, label in cases:
+            with self.subTest(format=fmt), patch.object(tool, "load_csv", side_effect=KeyboardInterrupt):
+                code, output, _ = self.run_main(*args, "--evidence-csv", later_csv, "--fail-on-finding")
+                self.assertEqual(130, code)
+                if fmt == "json":
+                    report = json.loads(output)
+                    self.assertFalse(report["complete"])
+                    row, = report["results"]
+                else:
+                    row, = csv.DictReader(io.StringIO(output))
+                    self.assertEqual(("result", "false"), (row["record_type"], row["complete"]))
+                self.assertEqual((label, "potentially_affected"), (row["label"], row["docker_hub_pat_status"]))
 
     def test_symlink_loops_are_sanitized_operational_errors(self):
         loop = self.root / "loop"
@@ -298,18 +307,6 @@ class InputTests(unittest.TestCase):
                 self.assertEqual(2, self.run_main("--evidence-csv", self.write(name + ".csv", text))[0])
         ok = self.write("ok.csv", 'label\r\n"a ""quoted"" label"\r\n')
         self.assertEqual(0, self.run_main("--evidence-csv", ok)[0])
-
-    def test_csv_output_marks_incompleteness(self):
-        code, out, _ = self.run_main("--notification", "received")
-        self.assertEqual("true", next(csv.DictReader(io.StringIO(out)))["complete"])
-        original = tool.load_csv
-        tool.load_csv = lambda *a, **k: (_ for _ in ()).throw(KeyboardInterrupt)
-        try:
-            code, out, _ = self.run_main("--notification", "received", "--evidence-csv", self.write("c.csv", "label\r\na\r\n"))
-        finally:
-            tool.load_csv = original
-        self.assertEqual(130, code)
-        self.assertEqual("false", next(csv.DictReader(io.StringIO(out)))["complete"])
 
     def test_interrupt_during_write_still_preserves_results(self):
         target = self.root / "out.json"
@@ -335,11 +332,6 @@ class InputTests(unittest.TestCase):
         code, out, err = self.run_main("--label", "bad\udcff", "--notification", "received", "--format", "json", "--output", self.root / "u.json")
         self.assertEqual(2, code)
         self.assertEqual([], list(self.root.iterdir()))
-
-    def test_duplicate_key_error_is_reported_accurately(self):
-        code, _, err = self.run_main("--inventory", self.write("d.json", '{"schema_version": 1, "label": "a", "label": "b"}'))
-        self.assertEqual(2, code)
-        self.assertIn("duplicate", err)
 
     @unittest.skipIf(os.name == "nt", "POSIX permission bits")
     def test_published_report_is_owner_only(self):
