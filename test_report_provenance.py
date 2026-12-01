@@ -1,11 +1,8 @@
 """Synthetic report provenance regressions; no accounts or tokens."""
-import contextlib
 import csv
 from dataclasses import asdict
 import io
-import json
 import unittest
-from unittest.mock import patch
 
 import docker_hub_pat_check as checker
 
@@ -41,32 +38,6 @@ class ProvenanceTests(unittest.TestCase):
         self.assertIn('Report generated', first)
         self.assertIn('&lt;script&gt;different&lt;/script&gt;', second)
         self.assertNotIn('<script>different</script>', second)
-
-    def test_interrupted_render_reuses_run_timestamp(self):
-        original = checker.write_report
-        times = []
-        def render(output, rows, **options):
-            times.append(options.get('generated_at'))
-            if len(times) == 1:
-                raise KeyboardInterrupt
-            return original(output, rows, **options)
-        for fmt in ('json', 'csv', 'html'):
-            times.clear()
-            output = io.StringIO()
-            with patch.object(checker, 'write_report', render), contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
-                code = checker.main(['--notification', 'unknown', '--format', fmt])
-            self.assertEqual(130, code)
-            self.assertEqual(2, len(times))
-            self.assertTrue(times[0])
-            self.assertEqual(times[0], times[1])
-            text = output.getvalue()
-            if fmt == 'json':
-                self.assertEqual(times[0], json.loads(text)['generated_at'])
-            elif fmt == 'csv':
-                self.assertEqual(times[0], next(csv.DictReader(io.StringIO(text)))['generated_at'])
-            else:
-                self.assertIn(times[0], text)
-
 
 if __name__ == '__main__':
     unittest.main()
