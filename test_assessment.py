@@ -28,56 +28,46 @@ FULL = dict(notification="received", notification_date="2026-10-02", remediation
 
 
 class AssessmentTests(unittest.TestCase):
-    def test_every_result_keeps_exploitability_not_tested(self):
-        for case in (FULL, {}, {"notification": "not_received"}, {"notification": "bogus"}, {"notification": "received"}):
-            with self.subTest(case=case):
-                self.assertEqual("not_tested", assess(**case)["exploitability"])
-
-    def test_absent_and_unknown_evidence_stay_unknown(self):
-        for case in ({}, {"notification": "unknown"}, {"notification": "  "}):
+    def test_unconfirmed_notification_leaves_exposure_unknown(self):
+        cases = (
+            ({}, "evidence_absent"),
+            ({"notification": "unknown"}, "evidence_absent"),
+            ({"notification": "  "}, "evidence_absent"),
+            ({"remediation": "vendor_deactivated", "remediation_date": "2026-10-08"}, "evidence_incomplete"),
+            ({"notification": "not_received"}, "vendor_unnotified_claim"),
+        )
+        for case, evidence_status in cases:
             with self.subTest(case=case):
                 outcome = assess(**case)
-                self.assertEqual("unknown", outcome["status"])
-                self.assertEqual("evidence_absent", outcome["evidence_status"])
+                self.assertEqual(("unknown", evidence_status, "not_tested"),
+                                 (outcome["status"], outcome["evidence_status"], outcome["exploitability"]))
 
-    def test_other_evidence_without_notification_status_is_incomplete_unknown(self):
-        outcome = assess(remediation="vendor_deactivated", remediation_date="2026-10-08")
-        self.assertEqual(("unknown", "evidence_incomplete"), (outcome["status"], outcome["evidence_status"]))
-
-    def test_not_received_is_never_clean_or_fixed(self):
-        outcome = assess(notification="not_received")
-        self.assertEqual(("unknown", "vendor_unnotified_claim"), (outcome["status"], outcome["evidence_status"]))
-
-    def test_not_received_with_dates_or_remediation_conflicts(self):
-        for extra in ({"notification_date": "2026-10-02"}, {"remediation": "operator_revoked_or_rotated"}, {"remediation_date": "2026-10-08"}):
-            with self.subTest(extra=extra):
-                outcome = assess(notification="not_received", **extra)
-                self.assertEqual(("unknown", "conflicting_evidence"), (outcome["status"], outcome["evidence_status"]))
-
-    def test_received_with_full_remediation_reports_remediation_only(self):
-        for kind in ("vendor_deactivated", "operator_revoked_or_rotated"):
-            outcome = assess(**{**FULL, "remediation": kind})
-            self.assertEqual(("fixed_version_reported", "remediation_reported"), (outcome["status"], outcome["evidence_status"]))
-
-    def test_received_without_complete_remediation_is_potentially_affected(self):
-        cases = {
-            "remediation_not_reported": dict(notification="received", remediation="not_done"),
-            "remediation_unknown": dict(notification="received"),
-            "remediation_incomplete": {**FULL, "remediation_date": ""},
-        }
-        cases["remediation_incomplete_retained_yes"] = {**FULL, "retained_listed_tokens": "yes"}
-        cases["remediation_incomplete_retained_unknown"] = {**FULL, "retained_listed_tokens": ""}
-        for name, case in cases.items():
-            with self.subTest(name=name):
+    def test_received_notice_requires_complete_remediation_evidence(self):
+        cases = (
+            (FULL, "remediation_reported"),
+            ({**FULL, "remediation": "operator_revoked_or_rotated"}, "remediation_reported"),
+            ({"notification": "received", "remediation": "not_done"}, "remediation_not_reported"),
+            ({"notification": "received"}, "remediation_unknown"),
+            ({**FULL, "remediation_date": ""}, "remediation_incomplete"),
+            ({**FULL, "retained_listed_tokens": "yes"}, "remediation_incomplete"),
+            ({**FULL, "retained_listed_tokens": ""}, "remediation_incomplete"),
+            ({**FULL, "retained_listed_tokens": "unknown"}, "remediation_incomplete"),
+        )
+        for case, evidence_status in cases:
+            with self.subTest(case=case):
                 outcome = assess(**case)
-                self.assertEqual("potentially_affected", outcome["status"])
-                self.assertEqual(name.split("_retained")[0], outcome["evidence_status"])
+                status = "fixed_version_reported" if evidence_status == "remediation_reported" else "potentially_affected"
+                self.assertEqual((status, evidence_status, "not_tested"),
+                                 (outcome["status"], outcome["evidence_status"], outcome["exploitability"]))
 
-    def test_contradictory_remediation_evidence_is_conflicting(self):
+    def test_conflicting_notification_and_remediation_evidence_is_rejected(self):
         cases = [
             dict(notification="received", remediation="not_done", remediation_date="2026-10-08"),
             dict(notification="received", remediation="unknown", remediation_date="2026-10-08"),
             dict(notification="received", remediation_date="2026-10-08"),
+            dict(notification="not_received", notification_date="2026-10-02"),
+            dict(notification="not_received", remediation="operator_revoked_or_rotated"),
+            dict(notification="not_received", remediation_date="2026-10-08"),
             dict(notification="not_received", retained_listed_tokens="yes"),
             dict(notification="not_received", retained_listed_tokens="no"),
         ]
@@ -85,10 +75,6 @@ class AssessmentTests(unittest.TestCase):
             with self.subTest(case=case):
                 outcome = assess(**case)
                 self.assertEqual(("unknown", "conflicting_evidence"), (outcome["status"], outcome["evidence_status"]))
-
-    def test_received_without_date_is_still_potentially_affected(self):
-        outcome = assess(notification="received", notification_date="")
-        self.assertEqual("potentially_affected", outcome["status"])
 
     def test_date_boundaries(self):
         cases = [
@@ -111,19 +97,17 @@ class AssessmentTests(unittest.TestCase):
                     self.assertEqual("fixed_version_reported", outcome["status"])
 
     def test_vendor_deactivation_before_the_vendor_date_is_conflicting(self):
-        for day, status in (("2026-10-07", "unknown"), ("2026-10-08", "fixed_version_reported"), ("2026-10-09", "fixed_version_reported")):
+        cases = (
+            ("2026-09-29", False), ("2026-09-30", False), ("2026-10-07", False),
+            ("2026-10-08", True), ("2026-10-09", True),
+        )
+        for day, accepted in cases:
             with self.subTest(day=day):
                 outcome = assess(**{**FULL, "remediation_date": day})
-                self.assertEqual(status, outcome["status"])
-                if status == "unknown":
-                    self.assertEqual("conflicting_evidence", outcome["evidence_status"])
+                expected = ("fixed_version_reported", "remediation_reported") if accepted else ("unknown", "conflicting_evidence")
+                self.assertEqual(expected, (outcome["status"], outcome["evidence_status"]))
         early = assess(**{**FULL, "remediation": "operator_revoked_or_rotated", "remediation_date": "2026-10-03"})
         self.assertEqual("fixed_version_reported", early["status"])
-
-    def test_vendor_remediation_claim_has_its_own_boundary(self):
-        for day, status in (("2026-09-29", "unknown"), ("2026-09-30", "unknown"), ("2026-10-08", "fixed_version_reported")):
-            with self.subTest(day=day):
-                self.assertEqual(status, assess(**{**FULL, "remediation": "vendor_deactivated", "remediation_date": day})["status"])
 
     def test_potentially_affected_recommendation_covers_every_listed_token(self):
         text = assess(notification="received")["recommendation"]
@@ -140,7 +124,8 @@ class AssessmentTests(unittest.TestCase):
         for case in bad:
             with self.subTest(case=case):
                 outcome = assess(**case)
-                self.assertEqual(("unknown", "malformed_evidence"), (outcome["status"], outcome["evidence_status"]))
+                self.assertEqual(("unknown", "malformed_evidence", "not_tested"),
+                                 (outcome["status"], outcome["evidence_status"], outcome["exploitability"]))
 
     def test_case_and_whitespace_are_normalized(self):
         outcome = assess(**{**FULL, "notification": " RECEIVED ", "remediation": "Vendor_Deactivated"})
