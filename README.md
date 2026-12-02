@@ -1,51 +1,35 @@
+<!-- showcase:banner:start -->
 <p align="center">
-  <img src="docs/images/banner.png" alt="docker-hub-pat-check by CompleteTech LLC" width="100%">
+  <img src="docs/images/banner.png" alt="docker-hub-ghostpat-check by CompleteTech LLC" width="100%">
 </p>
+<!-- showcase:banner:end -->
 
+<!-- showcase:nav:start -->
+**CompleteTech Security** · [All checkers](https://github.com/CompleteTech-Security) · [Reference](docs/REFERENCE.md) · [Licensing](LICENSING.md) · [Security](SECURITY.md)
+<!-- showcase:nav:end -->
+
+<!-- showcase:badges:start -->
 <p align="center">
-  <a href="https://github.com/CompleTetech-Security/docker-hub-pat-check/actions"><img src="https://img.shields.io/github/actions/workflow/status/CompleTetech-Security/docker-hub-pat-check/tests.yml?label=tests" alt="Tests"></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-1E3A8A" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/dependencies-none-067647" alt="No runtime dependencies">
+  <img src="https://img.shields.io/badge/language-Python-1E3A8A" alt="Language Python">
+  <img src="https://img.shields.io/badge/type-CVE%20checker-005ADD" alt="Type CVE checker">
   <a href="LICENSING.md"><img src="https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-64748B" alt="AGPL-3.0 or commercial license"></a>
+  <a href="https://github.com/CompleteTech-Security/docker-hub-ghostpat-check/actions/workflows/tests.yml"><img src="https://github.com/CompleteTech-Security/docker-hub-ghostpat-check/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
 </p>
+<!-- showcase:badges:end -->
 
-# docker-hub-pat-check
+<!-- showcase:tagline:start -->
+<!-- showcase:tagline:generated sha256=a9995719fec3aea82049a0d98a8e040f84f7849e472dd9a5230c539ddbc3595b -->
+<p align="center"><b>Check reported Docker Hub PAT evidence for CVE-2026-105445 with the CompleteTech LLC checker.</b></p>
+<!-- showcase:tagline:end -->
+
+---
 
 <p align="center">
   <b>Docker Hub account-conversion PAT reassignment (CVE-2026-105445)</b><br>
   An offline vendor-evidence recorder, not a scanner
 </p>
 
-## Contents
-
-- [Overview](#overview)
-- [Requirements](#requirements)
-- [Quick start](#quick-start)
-- [Usage](#usage)
-- [Interpreting results](#interpreting-results)
-- [Reports and output](#reports-and-output)
-- [Safety and limitations](#safety-and-limitations)
-- [Vendor-reported facts and sources](#vendor-reported-facts-and-sources)
-- [Documentation](#documentation)
-- [Contributing and security](#contributing-and-security)
-- [License](#license)
-
-## Overview
-
-`docker-hub-pat-check` is the dedicated repository for **CVE-2026-105445**, a historical, service-side Docker Hub exposure. Docker reports that account-to-organization conversion re-assigned personal access tokens (PATs) to the named new owner without rotating the token secret. The exposure ran from 2024-08-26 20:33 UTC until Docker's fix at about 2026-09-30 19:10 UTC.
-
-There is **no client or Docker version rule**. Only Docker can say which accounts were exposed. This tool records evidence that an administrator already holds (whether Docker's notification arrived, when, and what remediation was done) and turns it into a consistent, reportable status. It never contacts Docker Hub, never tests a token, and never reads one.
-
-> [!IMPORTANT]
-> **"Not notified" is Docker's claim, not proof.** Docker says accounts that received no email were not exposed. The tool records that attribution and still reports `unknown`. Docker also reports no evidence of exploitation; that is a vendor finding, not something this tool verifies. Registry logs show token use, not token existence, as the vendor itself notes.
-
-## Requirements
-
-- Python 3.10 or later on Windows, macOS or Linux.
-- Standard library only: nothing to install, no network access needed.
-- Evidence you already hold: the Docker notification (or its absence) and your own remediation record.
-
-## Quick start
+## Quick Start
 
 ```sh
 python docker_hub_pat_check.py --notification received --notification-date 2026-10-02 \
@@ -59,7 +43,38 @@ python docker_hub_pat_check.py --help
 
 Run the tests with `python -m unittest -v`.
 
-## Usage
+## Notes
+
+### Contents
+
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Usage](#usage)
+- [Interpreting results](#interpreting-results)
+- [Reports and output](#reports-and-output)
+- [Safety and limitations](#safety-and-limitations)
+- [Vendor-reported facts and sources](#vendor-reported-facts-and-sources)
+- [Documentation](#documentation)
+- [Contributing and security](#contributing-and-security)
+- [License](#license)
+
+### Overview
+
+`docker-hub-pat-check` is the dedicated repository for **CVE-2026-105445**, a historical, service-side Docker Hub exposure. Docker reports that account-to-organization conversion re-assigned personal access tokens (PATs) to the named new owner without rotating the token secret. The exposure ran from 2024-08-26 20:33 UTC until Docker's fix at about 2026-09-30 19:10 UTC.
+
+There is **no client or Docker version rule**. Only Docker can say which accounts were exposed. This tool records evidence that an administrator already holds (whether Docker's notification arrived, when, and what remediation was done) and turns it into a consistent, reportable status. It never contacts Docker Hub, never tests a token, and never reads one.
+
+> [!IMPORTANT]
+> **"Not notified" is Docker's claim, not proof.** Docker says accounts that received no email were not exposed. The tool records that attribution and still reports `unknown`. Docker also reports no evidence of exploitation; that is a vendor finding, not something this tool verifies. Registry logs show token use, not token existence, as the vendor itself notes.
+
+### Requirements
+
+- Python 3.10 or later on Windows, macOS or Linux.
+- Standard library only: nothing to install, no network access needed.
+- Evidence you already hold: the Docker notification (or its absence) and your own remediation record.
+
+### Usage
 
 Each record describes one account's evidence. Records can come from the command line, JSON files, CSV files, or any combination; a run is limited to 10,000 records.
 
@@ -107,7 +122,7 @@ Empty or absent values count as not supplied; values are trimmed and case-insens
 
 Structurally invalid input is an **operational error** (exit 2), not an assessment: unsupported fields, duplicate JSON keys, wrong types, control characters, malformed CSV or JSON, files over 4 MiB, over-long strings, unreadable files, and any value that looks like a Docker token. Error messages never echo supplied text. An unrecognized enum value or an invalid date inside an otherwise valid record is an **assessment result**: `unknown` with `malformed_evidence`.
 
-## Interpreting results
+### Interpreting results
 
 | Status | Meaning here |
 | --- | --- |
@@ -119,7 +134,7 @@ Structurally invalid input is an **operational error** (exit 2), not an assessme
 
 Dates are checked against the vendor timeline using the machine's UTC date. A notification date must not precede Docker's 2026-10-02 emails; an operator's own remediation date may fall on any day from the exposure start (2024-08-26) to today, because 2026-09-30 is Docker's service-fix date, not a limit on when an operator could revoke tokens; a `vendor_deactivated` claim dated before Docker's 2026-10-08 deactivation is `conflicting_evidence`. Future dates are rejected. Rules are fixed as of the build you run, so an old copy does not pick up later changes.
 
-## Reports and output
+### Reports and output
 
 <p align="center">
   <picture>
@@ -147,7 +162,7 @@ Every format identifies `docker-hub-pat-check` and its tool version. Reports kee
 
 Reports are fully rendered and UTF-8 checked before output starts. An interruption before publication can trigger one incomplete-report attempt (`complete` is then `false`); a second interruption stops recovery. After stdout starts, no second report is appended and the stream may be truncated. After atomic file publication succeeds, the completed bytes and their completeness flag are preserved, even if the interruption arrives before success is recorded. If publication cannot be verified, the outcome is reported as unknown and is not retried. Details are in [docs/REFERENCE.md](docs/REFERENCE.md#report-publication-and-interruption).
 
-## Safety and limitations
+### Safety and limitations
 
 - It does not probe Docker Hub, call any API, test tokens, or have a network option.
 - It never accepts tokens. Any value containing a Docker-prefixed token pattern (`dckr_` plus three letters and an underscore) is rejected as an input error, without echoing it. Tokens in other formats are not detected, so never paste any credential.
@@ -155,7 +170,7 @@ Reports are fully rendered and UTF-8 checked before output starts. An interrupti
 - It does not store, log or upload anything. Reports contain only what you supplied.
 - It does not verify evidence. `fixed_version_reported` is a record of reported remediation, not a verified patch or safety guarantee, and exploitability is never tested.
 
-## Vendor-reported facts and sources
+### Vendor-reported facts and sources
 
 Reviewed against the [vendor advisory](https://www.docker.com/blog/docker-hub-security-advisory-cve-2026-105445/) on 2026-10-24:
 
@@ -185,13 +200,13 @@ The vendor post is the primary source and wins any disagreement. The CVE record 
 
 Aliases and affected products share this scope. Different vulnerabilities belong in independent repositories.
 
-## Documentation
+### Documentation
 
 - [Reference](docs/REFERENCE.md): fields, assessment rules, outputs, limits and publication behavior
 - [Implementation checklist](docs/IMPLEMENTATION.md) and [advisory research record](advisory.json)
 - [Brand assets](BRAND_ASSETS.md): logo and artwork terms
 
-## Contributing and security
+### Contributing and security
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and run `python -m unittest -v` first. Tests use synthetic input only and make no network requests; GitHub Actions runs them on Linux and Windows with Python 3.10 and 3.14. Report flaws that need private disclosure as described in [SECURITY.md](SECURITY.md). This checker has no network mode and must not gain one.
 
@@ -203,3 +218,21 @@ See [LICENSING.md](LICENSING.md) and the
 Names and branding are governed by [BRAND_ASSETS.md](BRAND_ASSETS.md).
 
 Copyright © 2026 CompleteTech LLC.
+
+<!-- showcase:credit:start -->
+<!-- generated-by: github-showcase-skill v=1.0.0 std=ct-std-v1 -->
+<p align="center"><sub>README styled with <a href="https://github.com/CompleteTech-Skills/github-showcase-skill">github-showcase-skill</a> by CompleteTech LLC · <a href="https://github.com/CompleteTech-Skills/github-showcase-skill#quick-start">Get the skill</a></sub></p>
+<!-- showcase:credit:end -->
+
+<!-- showcase:footer:start -->
+<p align="center">
+  <a href="https://www.complete.tech">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo-dark.png">
+      <img src="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo.png" alt="CompleteTech LLC" width="200">
+    </picture>
+  </a>
+  <br>
+  Built by <a href="https://www.complete.tech">CompleteTech LLC</a> · Innovation at Every Integration
+</p>
+<!-- showcase:footer:end -->

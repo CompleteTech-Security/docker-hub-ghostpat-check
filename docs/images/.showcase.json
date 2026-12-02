@@ -1,0 +1,101 @@
+{
+ "evidence": {
+  "config_sha256": "06c33ba1e49aafdf8cd56813a9b1ac3c193bba6dc7d026f9adc9e6a12b142214",
+  "inputs": {
+   "description": "Offline Docker Hub PAT evidence checker for CVE-2026-105445. Supplied evidence only; no token collection, login or API requests. JSON/CSV/HTML reports.",
+   "icon_sha256": "439eed1cff0630c2351078ddd71b9531f1779796c8d13ce506d10939be8bcea7",
+   "language": "Python",
+   "license": "AGPL-3.0",
+   "override_sha256": null,
+   "owner": "CompleteTech-Security",
+   "repo": "docker-hub-ghostpat-check",
+   "topics": [
+    "cli",
+    "cve-2026-105445",
+    "docker-hub",
+    "evidence-based",
+    "html-report",
+    "offline",
+    "python",
+    "security",
+    "security-audit",
+    "security-tools"
+   ],
+   "type": "security-check",
+   "visibility": "public"
+  },
+  "missing": [
+   "generation:docs/images/card.svg",
+   "record:docs/images/banner.png",
+   "staged:README.md",
+   "staged:docs/images/card.svg"
+  ],
+  "outputs": {
+   "README.md": {
+    "sha256": "739b3de4af266fc96765f9b543baa07e20f5159f97a06668a1552d68bb8f721f"
+   },
+   "docs/images/banner.png": {
+    "sha256": "f5e81a54c65b5fb752f840ee9a7e46c200f3bd3feee2e5e6f31bffce3b5c2b79"
+   },
+   "docs/images/card.svg": {
+    "sha256": "ee90afb0d3cdb90effd5ef85a8cd2e9b78697687826764e0b9fcefcd2dbc720a"
+   },
+   "docs/images/report-light.png": {
+    "sha256": "14c686ffd3862b1f0eec15c81fdca3b0a4c8b6fa6a857d0d7658e76b6ddd12f3"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "outputs": {
+  "README.md": {
+   "bytes": 16648,
+   "fingerprint": "e8e6d1af27f1382110b594b9b5f1b405d5ce2b8d14efc1179a397be27c4fd666",
+   "repository_id": 1431655726,
+   "sha256": "739b3de4af266fc96765f9b543baa07e20f5159f97a06668a1552d68bb8f721f",
+   "staged_description": {
+    "live_description_sha256": "9d4563ff838bf47be5845a1fe88f258739ff2a300b9391aefd640538b3f25512",
+    "sha256": "517cb3f60356cd2dd1c667eb7cab91f5ad97333924261cb49731b125e2dcc701",
+    "text": "Check reported Docker Hub PAT evidence for CVE-2026-105445 with the CompleteTech LLC checker."
+   },
+   "tagline_sha256": "d588631c5e70258ff9e9143093a13578dbd719647deaeb14a901376b4a98eb30"
+  },
+  "card.svg": {
+   "bytes": 25577,
+   "fingerprint": "31cc80146e0ca0159168b1115e9247a5dab77efae9d3df1ccdd7de34c208f480",
+   "repository_id": 1431655726,
+   "sha256": "ee90afb0d3cdb90effd5ef85a8cd2e9b78697687826764e0b9fcefcd2dbc720a",
+   "staged_description": {
+    "live_description_sha256": "9d4563ff838bf47be5845a1fe88f258739ff2a300b9391aefd640538b3f25512",
+    "sha256": "517cb3f60356cd2dd1c667eb7cab91f5ad97333924261cb49731b125e2dcc701",
+    "text": "Check reported Docker Hub PAT evidence for CVE-2026-105445 with the CompleteTech LLC checker."
+   }
+  }
+ },
+ "provenance": {
+  "fingerprint": "e8e6d1af27f1382110b594b9b5f1b405d5ce2b8d14efc1179a397be27c4fd666",
+  "first_run_at": "2026-12-02T08:39:24Z",
+  "last_changed_at": "2026-12-02T08:39:24Z",
+  "last_run_at": "2026-12-02T08:39:24Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 1,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "docs/images/banner.png",
+   "docs/images/card.svg",
+   "docs/images/report-light.png"
+  ],
+  "target": {
+   "id": "CompleteTech-Security/docker-hub-ghostpat-check",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
