@@ -24,6 +24,9 @@
 
 ---
 
+<img src="https://img.shields.io/badge/python-3.10%2B-1E3A8A" alt="Python 3.10+">
+<img src="https://img.shields.io/badge/dependencies-none-067647" alt="No runtime dependencies">
+
 <p align="center">
   <b>Docker Hub account-conversion PAT reassignment (CVE-2026-105445)</b><br>
   An offline vendor-evidence recorder, not a scanner
