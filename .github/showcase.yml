@@ -1,0 +1,5 @@
+for: CompleteTech-Security/docker-hub-ghostpat-check
+subtitle: Docker Hub token reassignment evidence, no token access
+chips:
+  key:
+  - Never reads tokens

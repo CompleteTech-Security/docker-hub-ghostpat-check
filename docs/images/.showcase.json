@@ -1,0 +1,151 @@
+{
+ "config_sha256": "9372e1d3d308adcf6d38edd4a30699f9ff8e768ce924a3eee25d11e67a0385b2",
+ "evidence": {
+  "config_sha256": "9372e1d3d308adcf6d38edd4a30699f9ff8e768ce924a3eee25d11e67a0385b2",
+  "inputs": {
+   "description": "Record Docker Hub token reassignment evidence (CVE-2026-105445) offline, with CompleteTech LLC reports.",
+   "icon_sha256": "5b2934307d392a0a486fa0a6b7a116924121eb6ee61f7b619a0d736b94773034",
+   "language": "Python",
+   "license": "AGPL-3.0",
+   "override_sha256": "2cefeb334fb73f14914d887a2f2dcee642ce078a721e702ab7906f4cdb9f5a9c",
+   "owner": "CompleteTech-Security",
+   "repo": "docker-hub-ghostpat-check",
+   "topics": [
+    "cli",
+    "cve-2026-105445",
+    "docker-hub",
+    "evidence-based",
+    "html-report",
+    "offline",
+    "python",
+    "security",
+    "security-audit",
+    "security-tools"
+   ],
+   "type": "security-check",
+   "visibility": "public"
+  },
+  "missing": [],
+  "outputs": {
+   "README.md": {
+    "sha256": "53bc903d3372dd837a864ead4b42378d08ee8b910adbb4bae257e73ca5317e68"
+   },
+   "docs/images/banner.png": {
+    "sha256": "1842015a0dbe489e9e1ccc7586646b21a2eb3045a302ab5a802d878043ae93fb"
+   },
+   "docs/images/card.svg": {
+    "sha256": "68d8b472191765ec51e5ed1c81ad8d7fd28b856c2601ada5bef934995893b2e9"
+   },
+   "docs/images/report-light.png": {
+    "sha256": "14c686ffd3862b1f0eec15c81fdca3b0a4c8b6fa6a857d0d7658e76b6ddd12f3"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "fingerprint": "b7b782b11e38b33cc9c95e41b1a9e18642dafff191bec876b1adf0ec173de7b6",
+ "inputs": {
+  "description": "Record Docker Hub token reassignment evidence (CVE-2026-105445) offline, with CompleteTech LLC reports.",
+  "icon_sha256": "5b2934307d392a0a486fa0a6b7a116924121eb6ee61f7b619a0d736b94773034",
+  "language": "Python",
+  "license": "AGPL-3.0",
+  "override_sha256": "2cefeb334fb73f14914d887a2f2dcee642ce078a721e702ab7906f4cdb9f5a9c",
+  "owner": "CompleteTech-Security",
+  "repo": "docker-hub-ghostpat-check",
+  "topics": [
+   "cli",
+   "cve-2026-105445",
+   "docker-hub",
+   "evidence-based",
+   "html-report",
+   "offline",
+   "python",
+   "security",
+   "security-audit",
+   "security-tools"
+  ],
+  "type": "security-check",
+  "visibility": "public"
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 140478,
+   "chips": [
+    {
+     "box": [
+      520,
+      237.2,
+      208.5,
+      38
+     ],
+     "kind": "key",
+     "source": "override",
+     "text": "Never reads tokens"
+    },
+    {
+     "box": [
+      740.5,
+      237.2,
+      96.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "meta",
+     "text": "Python"
+    },
+    {
+     "box": [
+      848.6,
+      237.2,
+      254.3,
+      38
+     ],
+     "kind": "attr",
+     "source": "license",
+     "text": "AGPL-3.0 or commercial"
+    }
+   ],
+   "fingerprint": "b7b782b11e38b33cc9c95e41b1a9e18642dafff191bec876b1adf0ec173de7b6",
+   "icon_source": "repo",
+   "px": [
+    2560,
+    720
+   ],
+   "repository_id": 1431655726,
+   "scale": 2,
+   "sha256": "1842015a0dbe489e9e1ccc7586646b21a2eb3045a302ab5a802d878043ae93fb"
+  },
+  "card.svg": {
+   "bytes": 29963,
+   "fingerprint": "b7b782b11e38b33cc9c95e41b1a9e18642dafff191bec876b1adf0ec173de7b6",
+   "repository_id": 1431655726,
+   "sha256": "68d8b472191765ec51e5ed1c81ad8d7fd28b856c2601ada5bef934995893b2e9"
+  }
+ },
+ "provenance": {
+  "fingerprint": "b7b782b11e38b33cc9c95e41b1a9e18642dafff191bec876b1adf0ec173de7b6",
+  "first_run_at": "2026-12-28T23:03:08Z",
+  "last_changed_at": "2026-12-28T23:03:08Z",
+  "last_run_at": "2026-12-28T23:03:08Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 1,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "docs/images/banner.png",
+   "docs/images/card.svg",
+   "docs/images/report-light.png"
+  ],
+  "target": {
+   "id": "CompleteTech-Security/docker-hub-ghostpat-check",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
